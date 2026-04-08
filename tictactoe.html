@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tic Tac Toe</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Segoe UI', sans-serif;
+    background: #1a1a2e;
+    color: #eee;
+  }
+  h1 { font-size: 2rem; margin-bottom: 0.5rem; }
+  #status {
+    font-size: 1.25rem;
+    margin-bottom: 1rem;
+    min-height: 2rem;
+  }
+  .board {
+    display: grid;
+    grid-template-columns: repeat(3, 120px);
+    grid-template-rows: repeat(3, 120px);
+    gap: 6px;
+  }
+  .cell {
+    width: 120px;
+    height: 120px;
+    background: #16213e;
+    border: 2px solid #0f3460;
+    border-radius: 12px;
+    font-size: 3rem;
+    font-weight: bold;
+    cursor: pointer;
+    transition: background 0.15s, transform 0.1s;
+    color: #eee;
+  }
+  .cell:hover:not(.taken) {
+    background: #1a2a50;
+    transform: scale(1.05);
+  }
+  .cell.taken { cursor: default; }
+  .cell.x { color: #e94560; }
+  .cell.o { color: #0ea5e9; }
+  .cell.win { background: #0f3460; animation: pop 0.4s ease; }
+  @keyframes pop {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.15); }
+    100% { transform: scale(1); }
+  }
+  #restart {
+    margin-top: 1.5rem;
+    padding: 0.6rem 2rem;
+    font-size: 1rem;
+    border: none;
+    border-radius: 8px;
+    background: #e94560;
+    color: #fff;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+  #restart:hover { background: #c73652; }
+  .score-board {
+    display: flex;
+    gap: 2rem;
+    margin-bottom: 1rem;
+    font-size: 1.1rem;
+  }
+  .score-board span { font-weight: bold; }
+  .score-board .x-score { color: #e94560; }
+  .score-board .o-score { color: #0ea5e9; }
+</style>
+</head>
+<body>
+  <h1>Tic Tac Toe</h1>
+  <div class="score-board">
+    <div>X: <span class="x-score" id="xScore">0</span></div>
+    <div>Draws: <span id="drawScore">0</span></div>
+    <div>O: <span class="o-score" id="oScore">0</span></div>
+  </div>
+  <div id="status">X's turn</div>
+  <div class="board" id="board"></div>
+  <button id="restart">New Game</button>
+
+<script>
+  const board = document.getElementById('board');
+  const status = document.getElementById('status');
+  const restartBtn = document.getElementById('restart');
+  const xScoreEl = document.getElementById('xScore');
+  const oScoreEl = document.getElementById('oScore');
+  const drawScoreEl = document.getElementById('drawScore');
+
+  const WINS = [
+    [0,1,2],[3,4,5],[6,7,8],
+    [0,3,6],[1,4,7],[2,5,8],
+    [0,4,8],[2,4,6]
+  ];
+
+  let cells, turn, gameOver, scores = { X: 0, O: 0, D: 0 };
+
+  function init() {
+    board.innerHTML = '';
+    cells = Array(9).fill('');
+    turn = 'X';
+    gameOver = false;
+    status.textContent = "X's turn";
+    for (let i = 0; i < 9; i++) {
+      const btn = document.createElement('button');
+      btn.className = 'cell';
+      btn.dataset.index = i;
+      btn.addEventListener('click', handleClick);
+      board.appendChild(btn);
+    }
+  }
+
+  function handleClick(e) {
+    if (gameOver) return;
+    const i = +e.target.dataset.index;
+    if (cells[i]) return;
+
+    cells[i] = turn;
+    const btn = e.target;
+    btn.textContent = turn;
+    btn.classList.add('taken', turn.toLowerCase());
+
+    const winCombo = checkWin(turn);
+    if (winCombo) {
+      gameOver = true;
+      status.textContent = `${turn} wins!`;
+      scores[turn]++;
+      updateScores();
+      winCombo.forEach(idx => board.children[idx].classList.add('win'));
+      return;
+    }
+    if (cells.every(c => c)) {
+      gameOver = true;
+      status.textContent = "It's a draw!";
+      scores.D++;
+      updateScores();
+      return;
+    }
+    turn = turn === 'X' ? 'O' : 'X';
+    status.textContent = `${turn}'s turn`;
+  }
+
+  function checkWin(player) {
+    return WINS.find(combo => combo.every(i => cells[i] === player)) || null;
+  }
+
+  function updateScores() {
+    xScoreEl.textContent = scores.X;
+    oScoreEl.textContent = scores.O;
+    drawScoreEl.textContent = scores.D;
+  }
+
+  restartBtn.addEventListener('click', init);
+  init();
+</script>
+</body>
+</html>
